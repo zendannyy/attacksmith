@@ -13,11 +13,6 @@ repos:
     hooks:
       - id: gitleaks
 
-  - repo: https://github.com/awslabs/git-secrets
-    rev: v1.3.0
-    hooks:
-      - id: git-secrets
-
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.35.1
     hooks:
@@ -26,6 +21,14 @@ repos:
 
   - repo: local
     hooks:
+      # running both gitleaks and git-secrets. Belt and suspenders
+      - id: git-secrets
+        name: git-secrets scan
+        language: system
+        entry: git-secrets --scan
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
       - id: sigma-cli
         name: sigma-cli validate/convert
         language: python
