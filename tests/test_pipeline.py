@@ -21,7 +21,7 @@ class CronPersistencePipelineTest(unittest.TestCase):
         self.assertEqual(len(report.alerts), 1)
         self.assertEqual(
             report.alerts[0].rule_id,
-            "linux_cron_persistence_interactive_shell",
+            "cron_persistence_interactive_shell",
         )
         self.assertEqual(len(report.test_results), 1)
         self.assertTrue(report.test_results[0].passed)

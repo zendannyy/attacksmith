@@ -33,7 +33,7 @@ class RuleSynthesisTest(unittest.TestCase):
         cron = next(
             rule
             for rule in rules
-            if rule.id == "linux_cron_persistence_interactive_shell"
+            if rule.id == "cron_persistence_interactive_shell"
         )
         scenario = synthesize_scenario_from_rule(cron)
         self.assertEqual(scenario["source_rule_id"], cron.id)

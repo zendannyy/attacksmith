@@ -19,7 +19,7 @@ scenarios:
       bash -c 'echo "*/5 * * * * root /tmp/update.sh"
       > /etc/cron.d/system-update'
     expect:
-      rules: [linux_cron_persistence_interactive_shell]
+      rules: [cron_persistence_interactive_shell]
       min_alerts: 1
 
   - id: benign_crontab_listing
