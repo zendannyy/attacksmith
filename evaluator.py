@@ -96,8 +96,13 @@ def evaluate(
         ]
         alert_count = len(scenario_alerts)
         matched_rules = sorted({alert.rule_id for alert in scenario_alerts})
+        # expect.rules may name the scenario. Sigma alert.rule_id stays a UUID.
+        satisfied = set(matched_rules)
+        # scenario matches expected_rule
+        if test.scenario_id:
+            satisfied.add(test.scenario_id)
         missing_rules = [
-            rule for rule in test.expected_rules if rule not in matched_rules
+            rule for rule in test.expected_rules if rule not in satisfied
         ]
         forbidden_matches = [
             rule for rule in test.must_not_match if rule in matched_rules

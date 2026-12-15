@@ -18,8 +18,14 @@ class ScenarioExpectTest(unittest.TestCase):
         self.assertEqual(len(tests), len(scenarios))
         self.assertTrue(all(test.scenario_id for test in tests))
 
+    def test_all_windows_scenarios_have_expect_blocks(self) -> None:
+        scenarios = load_scenarios(ROOT / "scenarios" / "windows.yaml")
+        tests = tests_from_scenarios(scenarios)
+        self.assertEqual(len(tests), len(scenarios))
+        self.assertTrue(all(test.scenario_id for test in tests))
+
     def test_authored_persistence_and_c2_cases_still_present(self) -> None:
-        scenarios = load_scenarios(ROOT / "scenarios" / "linux.yaml")
+        scenarios = load_scenarios(default_scenario_paths(ROOT))
         ids = {scenario["id"] for scenario in scenarios}
         expected = {
             "systemd_timer_persistence",

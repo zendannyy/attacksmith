@@ -62,7 +62,7 @@ scenarios:
     parent_comm: bash
     command_line: ssh -R 4444:203.0.113.99:2222 user@example.com
     expect:
-      rules: [linux_audit_ssh_remote_forward]
+      rules: [audit_ssh_remote_forward]
       min_alerts: 1
 
   - id: ssh_remote_forward
@@ -85,7 +85,7 @@ scenarios:
       ssh -N -f -R 8443:127.0.0.1:443 user@203.0.113.200
       -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
     expect:
-      rules: [linux_audit_ssh_remote_forward]
+      rules: [ssh_remote_forward]
       min_alerts: 1
 
   - id: ssh_proxyjump_tunnel
