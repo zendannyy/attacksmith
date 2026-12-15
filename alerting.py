@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from dataclasses import dataclass
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -75,24 +76,28 @@ class SigmaRule:
             if name != "condition" and isinstance(value, dict)
         }
         condition = self.detection.get("condition", "selection")
-        if condition == "selection":
-            return _match_selection(event, selections.get("selection", {}))
-        if condition == "all of selection_*":
-            selected = {
-                name: selection
-                for name, selection in selections.items()
-                if name.startswith("selection_")
-            }
-            if not selected:
-                return None
-            combined: dict[str, Any] = {}
-            for selection in selected.values():
-                result = _match_selection(event, selection)
-                if result is None:
+        combined: dict[str, Any] = {}
+        #  support for any of, all
+        for clause in (part.strip() for part in condition.split(" and ")):
+            kind, marker, pattern = clause.partition(" of ")
+            if marker and kind in {"any", "1", "all"}:
+                pattern = pattern.strip()
+                glob = pattern if "*" in pattern or "?" in pattern else f"*{pattern}*"
+                bodies = [body for name, body in selections.items() if fnmatch(name, glob)]
+                hits = [hit for body in bodies if (hit := _match_selection(event, body)) is not None]
+                if not hits or (kind == "all" and len(hits) != len(bodies)):
                     return None
-                combined.update(result)
-            return combined
-        raise ValueError(f"Unsupported Sigma condition '{condition}'")
+            else:
+                body = selections.get(clause)
+                if body is None:
+                    raise ValueError(f"Unsupported Sigma condition '{condition}'")
+                hit = _match_selection(event, body)
+                if hit is None:
+                    return None
+                hits = [hit]
+            for hit in hits:
+                combined.update(hit)
+        return combined
 
 
 def load_rules(rules_dir: Path) -> list[SigmaRule]:

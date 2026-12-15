@@ -39,6 +39,7 @@ repos:
         args: ["check"]
         files: '^sigma/rules/.*\.(yml|yaml)$'
 
+
       - id: gen-uuid
         name: sigma gen_uuid
         language: python
