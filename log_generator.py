@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 import yaml
 from faker import Faker
+from sigma.rule import SigmaRule as PySigmaRule
 
 from alerting import SigmaRule
 from models import RawLogRecord
@@ -16,6 +17,22 @@ fake = Faker()
 
 SUPPORTED_SYNTH_PRODUCTS = frozenset({"linux", "windows"})
 
+
+def synthesize_rule_from_scenario(scenario: dict) -> dict:
+    write_rule_for_scenario()
+    PySigmaRule.from_dict(document)
+    return document
+
+def write_rule_for_scenario(root: Path, scenario: dict) -> Path:
+    expect = scenario.get("expect") or {}
+    if int(expect.get("min_alerts", 1)) < 1:
+        raise ValueError(
+            f"Refusing to write a detection for benign scenario '{scenario['id']}'"
+        )
+    document = synthesize_rule_from_scenario(scenario)
+    path = root / "sigma" / "rules" / "linux" / f"{scenario['id']}.yml"
+    path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+    return path
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -340,6 +357,30 @@ def synthesize_scenarios_from_rules(
             continue
         scenarios.append(synthesize_scenario_from_rule(rule))
     return scenarios
+
+def synthesize_rule_from_scenario(scenario: dict) -> dict:
+    """The inverse of the above synthesize_scenario_forom_rule"""
+    document = {
+        "title": scenario["name"],
+        "id": str(uuid.uuid4()),
+        "logsource": {
+            "product": "linux",
+            "service": "auditd",
+            "category": "process_creation",
+        },
+        "detection": {
+            "selection_process": {"process.name": Path(scenario["exe"]).name},
+            "selection_cmd": {"process.command_line|contains": scenario["command_line"]},
+            "selection_parent": {"process.parent.name": scenario["parent_comm"]},
+            "selection_tty": {"process.tty|startswith": scenario["terminal"]},
+            "condition": "all of selection_*",
+        },
+        "level": "high",
+    }
+    if scenario.get("technique_id"):
+        document["tags"] = [f"attack.{scenario['technique_id'].lower()}"]
+    PySigmaRule.from_dict(document)  # pySigma rejects a malformed rule
+    return document
 
 
 def resolve_rules(
