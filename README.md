@@ -34,13 +34,13 @@ The absence of any arguments will result in all tests by default, as indicated i
 If you don't have logs yet, you can generate them with log_generator
 
 
-## Having Attacksmith write a rule for you 
+## Having Attacksmith write a rule for you
 
 Use the `--write` argument when running `./run_collection_test.sh`
 `--write` assigns a new UUID on every run, so writing the same scenario again replaces the rule id
 
 
-### Full workflow 
+### Full workflow
 
 - add a logline in the respective [linux](./scenarios/linux.yaml) or [windows](./scenarios/windows.yaml) file
 - run `./run_collection_test.sh --write --scenario <name_of_scneario_just_added>`

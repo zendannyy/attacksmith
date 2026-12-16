@@ -157,7 +157,7 @@ def main() -> int:
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parent
-    
+
     if args.write:
         if not args.scenarios:
             parser.error("--write requires --scenario")
