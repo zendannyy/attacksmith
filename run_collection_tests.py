@@ -20,6 +20,7 @@ from log_generator import (
     rule_product,
     synthesize_scenarios_from_rules,
     SUPPORTED_SYNTH_PRODUCTS,
+    write_rule_for_scenario
 )
 from models import PipelineReport, TestCase
 from normalizer import normalize
@@ -147,10 +148,26 @@ def main() -> int:
         "--json",
         action="store_true",
         help="Print full report as JSON",
+        ),
+    parser.add_argument(
+        "--write",
+        action="store_true",
+        help="Writes Sigma rule for the given scenario or Technique",
     )
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parent
+    
+    if args.write:
+        if not args.scenarios:
+            parser.error("--write requires --scenario")
+        selected = resolve_scenario_selectors(
+            default_scenario_paths(root), args.scenarios
+        )
+        for scenario in selected:
+            print(write_rule_for_scenario(root, scenario))
+        return 0
+
     if args.scenarios:
         report = run_pipeline(root, args.scenarios)
     else:

@@ -44,6 +44,8 @@ scenarios:
       max_alerts: 0
       must_not_match: [linux_cron_persistence_interactive_shell]
 
+
+  #  ---  C2  ----
   - id: ssh_remote_tunneling
     name: Tunneling via SSH remote forward
     description: >
@@ -111,7 +113,7 @@ scenarios:
       rules: [linux_audit_ssh_proxy_tunnel]
       min_alerts: 1
 
-  # --- 5 additional Persistence / C2 cases ---
+  # --- additional Persistence / C2 cases ---
 
   # tested log generation functionality by removing scenario yaml for
   # systemd_timer_persistence t1053.006
@@ -500,4 +502,31 @@ scenarios:
       os.dup2(s.fileno(),1);os.dup2(s.fileno(),2);pty.spawn("/bin/bash")'
     expect:
       rules: [linux_audit_python_reverse_pty]
+      min_alerts: 1
+
+  # --- Stealth ---
+  # REPL. PYTHONHISTORY=/dev/null suppresses that file.
+  - id: clear_python_history
+    name: Suppress Python REPL history
+    description: >
+      From an interactive shell, the operator points PYTHONHISTORY at
+      /dev/null and truncates ~/.python_history so Python REPL leaves
+      no command history.
+    technique_id: T1070.003
+    platform: linux
+    log_source: linux_audit
+    count: 1
+    host: linux-workstation-03
+    user: runner
+    user_id: 1003
+    audit_user_id: 1003
+    terminal: pts/5
+    exe: /usr/bin/bash
+    parent_comm: bash
+    command_line: >-
+      bash -c 'export PYTHONHISTORY=/dev/null;
+      export PYTHON_HISTORY=/dev/null;
+      python3 -c "import os; open(os.path.expanduser(\"~/.python_history\"), \"w\").close()"'
+    expect:
+      rules: [clear_python_history]
       min_alerts: 1
